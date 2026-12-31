@@ -1,8 +1,8 @@
 window.__ASSET_MAP__ = {
-  "assets/audio/ambient.m4a": "https://paste.rs/9YDIc",
-  "assets/audio/battle.m4a": "https://paste.rs/71auo",
-  "assets/audio/boss.m4a": "https://paste.rs/7kyii",
-  "assets/audio/field.m4a": "https://paste.rs/UItPV",
+  "assets/audio/ambient.m4a": "https://paste.rs/9YDIc.mp4",
+  "assets/audio/battle.m4a": "https://paste.rs/71auo.mp4",
+  "assets/audio/boss.m4a": "https://paste.rs/7kyii.mp4",
+  "assets/audio/field.m4a": "https://paste.rs/UItPV.mp4",
   "assets/pixel/bg/canyon.jpg": "https://paste.rs/JV0xA",
   "assets/pixel/bg/forest.jpg": "https://paste.rs/9kTEL",
   "assets/pixel/bg/frozen.jpg": "https://paste.rs/gPXje",
