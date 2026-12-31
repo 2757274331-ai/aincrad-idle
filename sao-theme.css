@@ -204,3 +204,35 @@ body::before{
   .player-actions .btn{padding:8px 10px}
   .panel{border-radius:12px}
 }
+
+/* ===== 奇遇三选一 & Boss 机制条 ===== */
+.encounter-choices{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.encounter-choice{display:flex;flex-direction:column;gap:5px;text-align:left;padding:10px 12px;border-radius:9px;border:1px solid rgba(95,212,255,.22);background:linear-gradient(160deg,rgba(18,32,58,.9),rgba(7,12,24,.94));color:var(--text);cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.encounter-choice:hover:not(:disabled){border-color:rgba(255,91,112,.65);box-shadow:0 0 18px rgba(255,51,85,.16);transform:translateY(-1px)}
+.encounter-choice:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
+.encounter-choice .enc-head{display:flex;align-items:center;gap:7px;font-size:13px}
+.encounter-choice .enc-icon{font-size:18px;line-height:1}
+.encounter-choice .enc-tag{margin-left:auto;font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid rgba(95,212,255,.3);color:#9fc3e8;letter-spacing:1px}
+.encounter-choice.tone-safe .enc-tag{color:#8df0c0;border-color:rgba(92,242,160,.45)}
+.encounter-choice.tone-risk{border-color:rgba(255,91,112,.35)}
+.encounter-choice.tone-risk .enc-tag{color:#ff9db0;border-color:rgba(255,91,112,.55);background:rgba(255,51,85,.12)}
+.encounter-choice.tone-bless .enc-tag{color:#ffe08a;border-color:rgba(255,211,107,.5)}
+.encounter-choice.tone-trade .enc-tag{color:#8be0ff;border-color:rgba(95,212,255,.5)}
+.encounter-choice .enc-desc{font-size:11.5px;line-height:1.65;color:#9db4d6}
+.boss-mech{margin-top:6px;padding:5px 8px;border-radius:6px;border:1px solid rgba(95,212,255,.22);background:rgba(6,11,22,.82)}
+.boss-mech.hidden{display:none!important}
+.boss-mech .mech-head{display:flex;justify-content:space-between;flex-wrap:wrap;row-gap:2px;gap:6px 8px;font-size:10.5px;letter-spacing:.5px;color:#a9c6e8;margin-bottom:4px}
+.boss-plate{max-width:66%}
+.boss-mech .mech-head span:last-child{white-space:nowrap;color:#f0faff;margin-left:auto}
+.boss-mech .mech-track{height:6px;border-radius:4px;background:#0a1322;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.boss-mech .mech-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3f8dff,#8be0ff);transition:width .12s linear}
+.boss-mech.charging{border-color:rgba(255,91,112,.6);background:rgba(46,10,18,.86);animation:mechPulse .8s ease-in-out infinite}
+.boss-mech.charging .mech-head{color:#ffc2cc}
+.boss-mech.charging .mech-track i{background:linear-gradient(90deg,#ff3355,#ffb36b)}
+.boss-mech.barrier{border-color:rgba(180,140,255,.6);background:rgba(22,14,46,.86)}
+.boss-mech.barrier .mech-head{color:#d7c6ff}
+.boss-mech.barrier .mech-track i{background:linear-gradient(90deg,#7c5cff,#c7b3ff)}
+.boss-mech.enraged{border-color:rgba(255,163,92,.65);background:rgba(46,22,8,.86)}
+.boss-mech.enraged .mech-head{color:#ffc48f}
+.boss-mech.enraged .mech-track i{background:linear-gradient(90deg,#ff7a3c,#ffd36b)}
+@keyframes mechPulse{0%,100%{box-shadow:0 0 0 rgba(255,51,85,0)}50%{box-shadow:0 0 14px rgba(255,51,85,.45)}}
