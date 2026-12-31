@@ -1,5 +1,6 @@
-.skill-card .{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
-.skill-card .{font-size:11px;color:var(--dim);line-height:1.65;margin:5px 0}
+.skill-card .sk-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.skill-card .sk-desc{font-size:11px;color:var(--dim);line-height:1.65;margin:5px 0}
 .skill-card .{display:flex;justify-content:space-between;align-items:center;font-size:11px}
 .skill-card .sk-lv{color:var(--accent2)}
 .skill-card .{color:var(--gold)}
+.skill-card .{display:flex;justify-content:space-between;align-items:center}
