@@ -7,8 +7,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0e1a">
 <title>艾恩葛朗特 · 浮空爬塔</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.loading-mask{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,11,20,.92);color:#8be0ff;font:14px system-ui;z-index:99}
+</style>
 </head>
 <body>
+<div class="loading-mask" id="loading-mask">正在加载游戏资源…</div>
 <div id="app">
   <header class="topbar">
     <div class="brand">
@@ -197,40 +202,38 @@
 
 <script>
 (async () => {
-  const parts = ['https://envs.sh/kQnlEd2g.json', 'https://envs.sh/bQG3N20f.json', 'https://envs.sh/bQViVkhH.json', 'https://envs.sh/qjgXCHhj.json'];
+  const parts = ['https://envs.sh/CfNk7De4.txt', 'https://envs.sh/vu5nmhag.txt', 'https://envs.sh/dXbdu0g5.txt'];
   const audioParts = ['https://envs.sh/yBoKaHos.json', 'https://envs.sh/DK5Afarj.json', 'https://envs.sh/2GoeyPfF.json', 'https://envs.sh/dv7OLmVc.json'];
-  const gameUrl = 'https://envs.sh/ySIkq1Na.b64';
-  const styleUrl = 'https://envs.sh/0BsH6cHE.b64';
+  const gameUrl = 'https://envs.sh/QkwmM9Xj.js';
   window.__ASSET_MAP__ = {};
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const getText = async (u) => {
+    for (let i = 0; i < 5; i++) {
+      try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) return await r.text(); } catch (e) {}
+      await sleep(400);
+    }
+    throw new Error('fetch failed: ' + u);
+  };
   const loadPart = async (u) => {
-    const r = await fetch(u);
-    const obj = await r.json();
+    const obj = JSON.parse(await getText(u));
     Object.assign(window.__ASSET_MAP__, obj);
   };
-  const b64text = async (u) => {
-    const t = (await (await fetch(u)).text()).trim();
-    const bin = atob(t);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  };
   try {
-    await Promise.all(parts.map(loadPart));
-    const [css, js] = await Promise.all([b64text(styleUrl), b64text(gameUrl)]);
-    const st = document.createElement('style');
-    st.textContent = css;
-    document.head.appendChild(st);
+    const jsPromise = getText(gameUrl);
+    const imgPromise = Promise.all(parts.map(loadPart)).catch(() => {});
+    const js = await jsPromise;
+    await Promise.race([imgPromise, sleep(12000)]);
     const pp = document.getElementById('player-portrait');
     if (pp && window.__ASSET_MAP__['assets/pixel/portraits/kirito.png']) pp.src = window.__ASSET_MAP__['assets/pixel/portraits/kirito.png'];
     const sc = document.createElement('script');
     sc.textContent = js;
     document.body.appendChild(sc);
+    const mask = document.getElementById('loading-mask');
+    if (mask) mask.remove();
     Promise.all(audioParts.map(loadPart)).then(() => window.dispatchEvent(new Event('bgm-ready'))).catch(() => {});
   } catch (e) {
-    const d = document.createElement('div');
-    d.style.cssText = 'color:#ff9d7a;padding:24px;font:14px system-ui';
-    d.textContent = '资源加载失败，请刷新重试：' + e.message;
-    document.body.appendChild(d);
+    const mask = document.getElementById('loading-mask');
+    if (mask) mask.textContent = '资源加载失败，请刷新重试：' + e.message;
   }
 })();
 </script>
