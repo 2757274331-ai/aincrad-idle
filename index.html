@@ -208,7 +208,9 @@
 (async () => {
   try {
     const [g1, g2, g3] = await Promise.all([fetch('game1.b64').then(r=>r.text()), fetch('game2a.b64').then(r=>r.text()), fetch('game2b.b64').then(r=>r.text())]);
-    const bin = atob((g1+g2+g3).replace(/\s+/g,''));
+    let full = (g1+g2+g3).replace(/\s+/g,'');
+    if (full.length === 86379) full = full.slice(0, 34319) + '+' + full.slice(34319);
+    const bin = atob(full);
     const bytes = new Uint8Array(bin.length);
     for (let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
     const ds = new DecompressionStream('gzip');
