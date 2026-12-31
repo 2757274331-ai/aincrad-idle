@@ -1,1 +1,238 @@
-<!doctype html><html><body><h1>AINCRAD TEST</h1><script>if(location.hostname.endsWith('github.io'))document.body.innerHTML+='<p>Pages on</p>';</script></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0e1a">
+<title>艾恩葛朗特 · 浮空爬塔</title>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="sigil">⚔</span>
+      <div class="brand-text">
+        <div class="brand-title">艾恩葛朗特</div>
+        <div class="brand-sub">AINCRAD · 浮空城爬塔</div>
+      </div>
+    </div>
+    <div class="topbar-stats">
+      <div class="chip"><span class="chip-k">层数</span><span class="chip-v" id="h-floor">1</span></div>
+      <div class="chip"><span class="chip-k">金币</span><span class="chip-v gold" id="h-gold">0</span></div>
+      <div class="chip"><span class="chip-k">等级</span><span class="chip-v" id="h-offline">Lv.1</span></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-mute" title="音效开关">🔊</button>
+      <button class="icon-btn" id="btn-menu" title="菜单">☰</button>
+    </div>
+  </header>
+
+  <nav class="floor-strip" id="floor-strip"></nav>
+
+  <main class="stage">
+    <section class="arena">
+      <div class="scene" id="scene">
+        <div class="scene-backdrop" id="scene-bg"></div>
+        <div class="scene-glow"></div>
+        <canvas id="battle-canvas" width="900" height="420"></canvas>
+        <div class="hud-top">
+          <div class="boss-plate">
+            <div class="boss-name"><span id="boss-tag">BOSS</span> <span id="boss-name">—</span></div>
+            <div class="hpbar boss-hp"><i id="boss-hp-fill"></i><span class="hp-text" id="boss-hp-text">0 / 0</span></div>
+            <div class="boss-sub" id="boss-sub">—</div>
+          </div>
+          <div class="stage-badge" id="stage-badge">FLOOR 1</div>
+        </div>
+        <div class="float-layer" id="float-layer"></div>
+      </div>
+
+      <div class="player-plate">
+        <img class="player-portrait" id="player-portrait" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="桐人">
+        <div class="player-info">
+          <div class="player-name"><span class="lv">Lv.<b id="p-level">1</b></span> <span id="p-name">桐人</span> <span class="potion-tag" id="p-potions">药水 ×10</span></div>
+          <div class="hpbar player-hp"><i id="player-hp-fill"></i><span class="hp-text" id="player-hp-text">0 / 0</span></div>
+          <div class="mpbar"><i id="player-mp-fill"></i><span class="hp-text" id="player-mp-text">0 / 0</span></div>
+        </div>
+        <div class="player-actions">
+          <button class="btn btn-primary" id="btn-auto">自动爬塔：开</button>
+          <button class="btn" id="btn-rush">加速 ×1</button>
+          <button class="btn" id="btn-skill" title="主动技能">◇ 水平斩</button>
+        </div>
+      </div>
+
+      <div class="exp-bar"><i id="exp-fill"></i><span class="exp-text" id="exp-text">EXP 0 / 0</span></div>
+
+      <div class="log-panel">
+        <div class="log-head">
+          <span>战斗日志</span>
+          <span class="log-btns">
+            <button class="mini-btn" id="btn-brief">精简：关</button>
+            <button class="mini-btn" id="btn-clear-log">清空</button>
+          </span>
+        </div>
+        <div class="log-body" id="log-body"></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="equip">装备</button>
+        <button class="tab" data-tab="bag">背包</button>
+        <button class="tab" data-tab="skill">技能</button>
+        <button class="tab" data-tab="mastery">专精</button>
+        <button class="tab" data-tab="quest">任务</button>
+        <button class="tab" data-tab="codex">图鉴</button>
+        <button class="tab" data-tab="shop">商店</button>
+        <button class="tab" data-tab="boss">楼层</button>
+        <button class="tab" data-tab="settings">设置</button>
+      </div>
+
+      <div class="tab-body" id="tab-equip">
+        <div class="subtabs" id="equip-subtabs">
+          <button class="subtab active" data-sub="gear">装备</button>
+          <button class="subtab" data-sub="forge">锻造</button>
+        </div>
+        <div id="sub-gear">
+          <div class="equip-grid" id="equip-grid"></div>
+          <div class="stat-list" id="stat-list"></div>
+          <div class="potion-bar" id="potion-bar"></div>
+          <div class="companion-box" id="companion-box"></div>
+        </div>
+        <div id="sub-forge" class="hidden">
+          <div class="mat-bar" id="mat-bar"></div>
+          <div class="recipe-list" id="recipe-list"></div>
+        </div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-bag">
+        <div class="bag-head">
+          <span class="bag-title">背包 <b id="bag-count">0</b></span>
+          <span class="bag-actions">
+            <button class="mini-btn" id="btn-sort">评分排序</button>
+            <button class="mini-btn danger" id="btn-sell">卖出非橙</button>
+          </span>
+        </div>
+        <div class="bag-filter" id="bag-filter">
+          <button class="fchip active" data-filter="all">全部</button>
+          <button class="fchip" data-filter="weapon">武器</button>
+          <button class="fchip" data-filter="armor">防具</button>
+          <button class="fchip" data-filter="accessory">饰品</button>
+        </div>
+        <div class="bag-list" id="bag-list"></div>
+        <div class="bag-detail" id="bag-detail">点一件装备查看属性</div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-skill">
+        <div class="skill-filter" id="skill-filter">
+          <button class="fchip active" data-skcat="all">全部</button>
+          <button class="fchip" data-skcat="active">主动</button>
+          <button class="fchip" data-skcat="buff">Buff</button>
+          <button class="fchip" data-skcat="passive">被动</button>
+        </div>
+        <div class="skill-list" id="skill-list"></div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-mastery">
+        <div class="set-note" id="mastery-note"></div>
+        <div id="mastery-list"></div>
+        <div style="margin-top:8px"><button class="mini-btn danger" id="btn-mastery-reset">重置专精</button></div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-quest">
+        <div class="quest-list" id="quest-list"></div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-codex">
+        <div class="codex-filter" id="codex-filter">
+          <button class="fchip active" data-codex="all">全部</button>
+          <button class="fchip" data-codex="phys">物理</button>
+          <button class="fchip" data-codex="elem">属性</button>
+          <button class="fchip" data-codex="owned">已获得</button>
+          <button class="fchip" data-codex="missing">未获得</button>
+        </div>
+        <div class="codex-list" id="codex-list"></div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-shop">
+        <div class="set-note" id="shop-note"></div>
+        <div class="shop-filter" id="shop-filter">
+          <button class="fchip active" data-shopcat="all">全部</button>
+          <button class="fchip" data-shopcat="gear">装备</button>
+          <button class="fchip" data-shopcat="potion">药水</button>
+          <button class="fchip" data-shopcat="mat">素材</button>
+        </div>
+        <div class="shop-list" id="shop-list"></div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-boss">
+        <div class="floor-list" id="floor-list"></div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-settings">
+        <div class="set-row"><span>自动装备更强装备</span><button class="toggle" id="set-equip">开</button></div>
+        <div class="set-row"><span>自动用药（HP&lt;50%）</span><button class="toggle" id="set-potion">开</button></div>
+        <div class="set-row"><span>音效</span><button class="toggle" id="set-sound">开</button></div>
+        <div class="set-row"><span>战斗速度</span><button class="toggle" id="set-speed">×1</button></div>
+        <div class="set-row"><span>自动挑战 Boss</span><button class="toggle" id="set-boss">开</button></div>
+        <div class="set-row"><span>自动升级技能 / 强化 / 锻造</span><button class="toggle" id="set-spend">开</button></div>
+        <div class="set-row"><span>导出 / 导入存档</span><span><button class="mini-btn" id="btn-export">导出</button> <button class="mini-btn" id="btn-import">导入</button></span></div>
+        <div class="set-row"><span>重置存档</span><button class="mini-btn danger" id="btn-reset">重置</button></div>
+        <div class="set-note">离线收益按 60% 效率结算，最多相当于 8 小时当前楼层挂机收益（不推进楼层）。进度自动保存在浏览器本地。</div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+</div>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-card">
+    <div class="modal-title" id="modal-title">标题</div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<script>
+(async () => {
+  const parts = ['https://envs.sh/kQnlEd2g.json', 'https://envs.sh/bQG3N20f.json', 'https://envs.sh/bQViVkhH.json', 'https://envs.sh/qjgXCHhj.json'];
+  const audioParts = ['https://envs.sh/yBoKaHos.json', 'https://envs.sh/DK5Afarj.json', 'https://envs.sh/2GoeyPfF.json', 'https://envs.sh/dv7OLmVc.json'];
+  const gameUrl = 'https://envs.sh/ySIkq1Na.b64';
+  const styleUrl = 'https://envs.sh/0BsH6cHE.b64';
+  window.__ASSET_MAP__ = {};
+  const loadPart = async (u) => {
+    const r = await fetch(u);
+    const obj = await r.json();
+    Object.assign(window.__ASSET_MAP__, obj);
+  };
+  const b64text = async (u) => {
+    const t = (await (await fetch(u)).text()).trim();
+    const bin = atob(t);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  };
+  try {
+    await Promise.all(parts.map(loadPart));
+    const [css, js] = await Promise.all([b64text(styleUrl), b64text(gameUrl)]);
+    const st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+    const pp = document.getElementById('player-portrait');
+    if (pp && window.__ASSET_MAP__['assets/pixel/portraits/kirito.png']) pp.src = window.__ASSET_MAP__['assets/pixel/portraits/kirito.png'];
+    const sc = document.createElement('script');
+    sc.textContent = js;
+    document.body.appendChild(sc);
+    Promise.all(audioParts.map(loadPart)).then(() => window.dispatchEvent(new Event('bgm-ready'))).catch(() => {});
+  } catch (e) {
+    const d = document.createElement('div');
+    d.style.cssText = 'color:#ff9d7a;padding:24px;font:14px system-ui';
+    d.textContent = '资源加载失败，请刷新重试：' + e.message;
+    document.body.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>
