@@ -10,9 +10,6 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="sao-theme.css">
 <style>
-.skill-card > div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
-.skill-card > div:nth-child(2){font-size:11px;color:var(--dim);line-height:1.65;margin:5px 0}
-.skill-card > div:nth-child(3){display:flex;justify-content:space-between;align-items:center;font-size:11px}
 .loading-mask{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,11,20,.92);color:#8be0ff;font:14px system-ui;z-index:99}
 </style>
 </head>
@@ -50,6 +47,10 @@
             <div class="boss-name"><span id="boss-tag">BOSS</span> <span id="boss-name">—</span></div>
             <div class="hpbar boss-hp"><i id="boss-hp-fill"></i><span class="hp-text" id="boss-hp-text">0 / 0</span></div>
             <div class="boss-sub" id="boss-sub">—</div>
+            <div class="boss-mech hidden" id="boss-mech">
+              <div class="mech-head"><span id="mech-name">—</span><span id="mech-time">—</span></div>
+              <div class="mech-track"><i id="mech-fill"></i></div>
+            </div>
           </div>
           <div class="stage-badge" id="stage-badge">FLOOR 1</div>
         </div>
@@ -208,8 +209,9 @@
 <script>
 (async () => {
   try {
-    const [g1, g2, g3] = await Promise.all([fetch('game1.b64').then(r=>r.text()), fetch('game2a.b64').then(r=>r.text()), fetch('game2b.b64').then(r=>r.text())]);
-    let full = (g1+g2+g3).replace(/\s+/g,'');
+    const files = ['game_c1.b64', 'game_c2.b64', 'game_c3.b64', 'game_c4.b64', 'game_c5.b64', 'game_c6.b64'];
+    const texts = await Promise.all(files.map(f => fetch(f).then(r=>r.text())));
+    let full = texts.join('').replace(/\s+/g,'');
     if (full.length === 86379) full = full.slice(0, 34319) + '+' + full.slice(34319);
     const bin = atob(full);
     const bytes = new Uint8Array(bin.length);
@@ -230,5 +232,6 @@
   }
 })();
 </script>
+
 </body>
 </html>
